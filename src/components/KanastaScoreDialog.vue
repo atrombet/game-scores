@@ -81,9 +81,9 @@ defineExpose({ open, close })
           >
             ±
           </button>
-          <!-- A text input, because a number input can't hold a minus sign on its own. -->
+          <!-- tel brings up a keypad, and unlike number it can hold a lone minus sign. -->
           <input
-            type="text"
+            type="tel"
             inputmode="numeric"
             autocomplete="off"
             :placeholder="label"
