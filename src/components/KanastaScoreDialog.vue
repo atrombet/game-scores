@@ -5,6 +5,28 @@ const dialog = ref(null)
 const players = ref(null)
 const editRoundIndex = ref(null)
 
+const fields = [
+  { key: 'kanastaPoints', label: 'Canasta' },
+  { key: 'cardPoints', label: 'Cards' }
+]
+
+// Keep only digits and a leading minus sign.
+const onInput = (player, key, event) => {
+  const value = event.target.value.replace(/(?!^-)\D/g, '')
+  event.target.value = value
+  player[key] = value
+}
+
+// Phone number pads often have no minus key, so the sign gets its own button.
+const toggleSign = (player, key, event) => {
+  const value = String(player[key] ?? '')
+  player[key] = value.startsWith('-') ? value.slice(1) : `-${value}`
+  event.currentTarget.previousElementSibling.focus()
+}
+
+// Blank or a lone minus sign counts as 0.
+const toPoints = (value) => Number(unref(value)) || 0
+
 const open = (initPlayers, roundIndex) => {
   players.value = initPlayers.map((player) => ({
     ...player,
@@ -25,8 +47,8 @@ const submit = () => {
     scores: players.value.map((player) => ({
       ...player,
       score: {
-        kanastaPoints: Number(unref(player.kanastaPoints)),
-        cardPoints: Number(unref(player.cardPoints))
+        kanastaPoints: toPoints(player.kanastaPoints),
+        cardPoints: toPoints(player.cardPoints)
       }
     })),
     roundIndex:
@@ -48,20 +70,28 @@ defineExpose({ open, close })
     <div class="flex-around gap-sm">
       <div v-for="player in players" :key="player.name" class="flex-column gap-sm">
         <h3 class="mb-0">{{ player.name }}</h3>
-        <input
-          class="pointInput"
-          type="number"
-          inputmode="numeric"
-          placeholder="Canasta points"
-          v-model="player.kanastaPoints"
-        />
-        <input
-          class="pointInput"
-          type="number"
-          inputmode="numeric"
-          placeholder="Card points"
-          v-model="player.cardPoints"
-        />
+        <div v-for="{ key, label } in fields" :key="key" class="pointField">
+          <!-- A text input, because a number input can't hold a minus sign on its own. -->
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            :placeholder="label"
+            :aria-label="`${player.name} ${label} points`"
+            :value="player[key]"
+            @input="onInput(player, key, $event)"
+          />
+          <!-- mousedown.prevent keeps focus in the input, so a phone keyboard stays open. -->
+          <button
+            type="button"
+            outlined
+            :aria-label="`Switch ${player.name} ${label} points between positive and negative`"
+            @mousedown.prevent
+            @click="toggleSign(player, key, $event)"
+          >
+            ±
+          </button>
+        </div>
       </div>
     </div>
     <button class="mt-xl" @click="submit">Save</button>
@@ -69,8 +99,21 @@ defineExpose({ open, close })
 </template>
 
 <style lang="scss">
-.pointInput {
-  width: 80%;
-  margin: auto;
+.pointField {
+  display: flex;
+  align-items: center;
+  gap: var(--xs);
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  & button {
+    flex-shrink: 0;
+    padding: 0 var(--sm);
+    font-size: var(--font-size);
+  }
 }
 </style>
