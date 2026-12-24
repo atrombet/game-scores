@@ -21,7 +21,7 @@ const onInput = (player, key, event) => {
 const toggleSign = (player, key, event) => {
   const value = String(player[key] ?? '')
   player[key] = value.startsWith('-') ? value.slice(1) : `-${value}`
-  event.currentTarget.previousElementSibling.focus()
+  event.currentTarget.nextElementSibling.focus()
 }
 
 // Blank or a lone minus sign counts as 0.
@@ -71,16 +71,6 @@ defineExpose({ open, close })
       <div v-for="player in players" :key="player.name" class="flex-column gap-sm">
         <h3 class="mb-0">{{ player.name }}</h3>
         <div v-for="{ key, label } in fields" :key="key" class="pointField">
-          <!-- A text input, because a number input can't hold a minus sign on its own. -->
-          <input
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            :placeholder="label"
-            :aria-label="`${player.name} ${label} points`"
-            :value="player[key]"
-            @input="onInput(player, key, $event)"
-          />
           <!-- mousedown.prevent keeps focus in the input, so a phone keyboard stays open. -->
           <button
             type="button"
@@ -91,6 +81,16 @@ defineExpose({ open, close })
           >
             ±
           </button>
+          <!-- A text input, because a number input can't hold a minus sign on its own. -->
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            :placeholder="label"
+            :aria-label="`${player.name} ${label} points`"
+            :value="player[key]"
+            @input="onInput(player, key, $event)"
+          />
         </div>
       </div>
     </div>
